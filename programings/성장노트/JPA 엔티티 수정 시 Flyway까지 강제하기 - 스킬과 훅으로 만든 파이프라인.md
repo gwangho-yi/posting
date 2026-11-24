@@ -131,7 +131,6 @@ FIELD_DECLARATION = re.compile(
 ## 5. 사람이 직접 커밋하는 경우 - git pre-commit
 
 Claude 훅은 Claude 가 작업할 때만 돈다. IntelliJ 에서 사람이 직접 고치고 커밋하면 못 막는다. 그래서 git `pre-commit` 훅도 만들었다.
-
 판정 로직은 **같은 파이썬 파일을 그대로 재사용**했다. 다른 점은 작업 트리 대신 커밋에 포함된 staged 내용을 본다는 것뿐이다.
 
 ```python
@@ -220,6 +219,42 @@ fi
 `command -v python3` 가 아니라 실제로 실행해보는 이유는, 윈도우의 Microsoft Store 바로가기처럼 명령은 있는데 실행이 안 되는 경우가 있기 때문이다.
 
 Claude 훅 쪽은 exit 2 로 끝내면 stderr 가 Claude 에게 그대로 전달된다. 그래서 python3 가 없을 때 exit 2 로 경고를 보내서 AI 가 반드시 보게 했다.
+
+
+## 9. 엔티티를 고치고 커밋하면 어떤 순서로 실행되나
+
+사람이 IntelliJ 나 터미널에서 직접 커밋하면 Claude 훅과 스킬은 돌지 않고, git `pre-commit` 하나만 실행된다. 그 안에서 python3 확인 → 브랜치 흐름 검사 → DB 변경 검사 순으로 진행된다.
+
+```mermaid
+flowchart TD
+    A["IntelliJ 에서 엔티티 수정<br/>(예: private Long companyId; 추가)"] --> B["git add / git commit"]
+    B --> C[".githooks/pre-commit 실행<br/>(Gradle setupGitHooks 가 core.hooksPath 등록해 둠)"]
+
+    C --> P{"python3 실행 가능?<br/>(require-python3.sh)"}
+    P -->|아니오| X0["커밋 차단<br/>python3 설치 안내 출력"]
+    P -->|예| G{"merge 진행 중?<br/>(branch-guard.py merge)"}
+
+    G -->|"예 (충돌 해결 후 merge 커밋)"| GB{"브랜치 흐름 위반?"}
+    GB -->|예| X1["커밋 차단<br/>브랜치 흐름 위반"]
+    GB -->|아니오| D
+    G -->|"아니오 (일반 커밋)"| D["DB 변경 검사<br/>(db-change-guard.py pre-commit)"]
+
+    D --> E{"staged 엔티티에<br/>매핑 변경이 있나?<br/>(diff 줄 단위, 주석 제외)"}
+    E -->|"아니오 (주석·로직만 변경)"| M{"staged 마이그레이션 있나?"}
+    E -->|예| F{"staged 마이그레이션 있나?"}
+    F -->|아니오| X2["커밋 차단<br/>마이그레이션 누락"]
+    F -->|예| H
+
+    M -->|아니오| OK["커밋 완료"]
+    M -->|예| H{"마이그레이션 형식 검사<br/>경로·이름 / unique / drop table / 번호 충돌"}
+    H -->|위반| X3["커밋 차단<br/>형식 위반 내용 출력"]
+    H -->|통과| W["Jira ZENALL-84 등록 확인 경고"]
+    W --> OK
+```
+
+Claude 가 엔티티를 고치는 경우에는 커밋 전에 PostToolUse 훅이 스킬 실행을 지시하고, Stop 훅이 누락을 막는다. 그 뒤 커밋하면 위 흐름을 한 번 더 거친다.
+
+사람이 직접 커밋할 때는 Jira 등록 여부를 검사하지 못하고 경고만 한다. git 훅에서는 Jira MCP 를 쓸 수 없기 때문이다.
 
 ## 정리
 
