@@ -35,7 +35,7 @@ installed_rank  version  description               script
 | 스킬 | 역할 |
 |---|---|
 | `flyway-migration` | SQL 작성 **규칙**. unique 금지, 인덱스는 마이그레이션·엔티티 양쪽, 버전 번호 규칙 |
-| `zenith-db-change-jira` | 작업 **절차**. Jira 연결 확인 → Flyway 작성 → Jira 등록 → 완료 확인 |
+| `entity-migration-jira` | 작업 **절차**. Jira 연결 확인 → Flyway 작성 → Jira 등록 → 완료 확인 |
 
 버전 번호 규칙은 이번 사고를 그대로 반영했다. 현재 브랜치가 아니라 **모든 로컬·원격 브랜치** 기준 최대 번호 + 1 이다.
 
@@ -85,7 +85,7 @@ done | sort -n | tail -1
 }
 ```
 
-- **PostToolUse**: 엔티티나 마이그레이션 파일을 수정한 직후, "지금 `zenith-db-change-jira` 스킬을 따라라" 는 지시를 Claude 컨텍스트에 넣는다. 작업 중간에 엔티티를 고쳐도 스킬이 걸린다.
+- **PostToolUse**: 엔티티나 마이그레이션 파일을 수정한 직후, "지금 `entity-migration-jira` 스킬을 따라라" 는 지시를 Claude 컨텍스트에 넣는다. 작업 중간에 엔티티를 고쳐도 스킬이 걸린다.
 - **Stop**: 응답을 끝내려 할 때 엔티티는 바뀌었는데 마이그레이션이 없거나, 완료 보고가 없으면 종료를 막는다.
 
 Stop 훅은 무한 반복을 조심해야 한다. 한 번 막은 뒤 다시 들어오면 `stop_hook_active` 가 true 로 오는데, 이때는 통과시킨다.
@@ -180,7 +180,7 @@ IntelliJ 에서 Gradle Sync 를 하거나 한 번이라도 빌드하면 자동�
 
 어떤 경로로 작업하느냐에 따라 결과물이 달라지는 구조였다. 그래서 정리했다.
 
-- 규칙은 `flyway-migration` 한 곳, 절차는 `zenith-db-change-jira` 한 곳
+- 규칙은 `flyway-migration` 한 곳, 절차는 `entity-migration-jira` 한 곳
 - `ddl-generator` 는 삭제
 - 훅이 결과물 **형식까지** 검사
 
@@ -261,7 +261,7 @@ Claude 가 엔티티를 고치는 경우에는 커밋 전에 PostToolUse 훅이 
 | 구성                         | 동작 시점             | 하는 일                                   |
 | -------------------------- | ----------------- | -------------------------------------- |
 | `flyway-migration` 스킬      | Claude 가 판단해서 실행  | SQL 작성 규칙                              |
-| `zenith-db-change-jira` 스킬 | Claude 가 판단해서 실행  | Jira 확인 → Flyway → Jira 등록 → 완료 확인     |
+| `entity-migration-jira` 스킬 | Claude 가 판단해서 실행  | Jira 확인 → Flyway → Jira 등록 → 완료 확인     |
 | Claude 훅 PostToolUse       | Claude 가 파일 수정 직후 | 엔티티 매핑 변경 감지 시 스킬 실행 지시, 마이그레이션 형식 검사  |
 | Claude 훅 Stop              | Claude 가 응답 끝낼 때  | 마이그레이션 누락, 완료 보고 누락, 형식 위반 시 종료 차단     |
 | git pre-commit             | 사람/AI 모두 커밋 직전    | 같은 판정 로직으로 staged 변경 검사                |
@@ -271,7 +271,8 @@ Claude 가 엔티티를 고치는 경우에는 커밋 전에 PostToolUse 훅이 
 - **스킬은 지침이고 강제가 아니다.** 확실히 동작해야 하는 건 훅으로 걸어야 한다.
 - **오탐이 많으면 강제력이 떨어진다.** 파일 단위가 아니라 diff 의 줄 단위로 판단하니 쓸 만해졌다.
 - **규칙이 여러 곳에 있으면 결과물이 갈린다.** 규칙은 한 곳에 두고, 형식 검사처럼 매번 같아야 하는 판단은 코드(훅)에 맡긴다.
-- **강제 장치에 "없으면 통과" 는 구멍이다.** 검사를 못 하면 막는 fail-closed 가 맞다.
+- **강제 장치에 "없으면 통과" 는 구멍이다.** 검사를 못 하면 막는 fail-closed 가 맞다
+- .
 - 버전 번호 충돌처럼 한 번 겪은 사고는 규칙(스킬)과 검사(훅) 양쪽에 남겨야 다시 안 겪는다.
 
 남은 한계도 있다. 로컬 훅이라 `--no-verify` 로 우회할 수 있고, GitHub 에서 PR 로 merge 하는 경우는 서버에서 일어나서 훅이 안 돈다. 서버 쪽까지 막으려면 GitHub Actions 로 같은 검사를 돌려야 한다.
