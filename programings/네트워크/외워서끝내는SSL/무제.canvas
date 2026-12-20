@@ -5,17 +5,27 @@
 		{"id":"964c6a980ae50878","type":"text","text":"# 대칭키는 인터넷 환경에서 문제가 있음","x":-1480,"y":-440,"width":560,"height":60},
 		{"id":"e68419193e3c8887","type":"file","file":"Pasted image 20261220143708.png","x":-440,"y":-320,"width":560,"height":390},
 		{"id":"641554358a0aac5f","type":"text","text":"# 그래서 만들어진게 비대칭키","x":-440,"y":-440,"width":560,"height":60},
-		{"id":"e86deaa1ecdb18bb","type":"text","text":"1. PC와 서버가 서로 key 쌍을 생성한다. \n\tPublic, Private 키를 만드는거임\n2. IKE(Internet Key Exchange) - 인터넷 키 교환\n\tPC와 서버가 서로의 Public 키를 교환한다.\n3. 서로의 Public 키로 암호화 된 문서를 복호화한다.\n\t1. PC에서 Private 키로 문서를 암호화한다.\n\t2. 서버에 전송하면 서버가 PC의 Public 키로 문서를 복호화한다.\n\t3. 서버는 다시 서버의 Private 키로 문서를 암호화한다\n\t4. PC가 서버의 Public 키로 문서를 복호화 한다.\n4. 근데 문제는 비대칭 키로 암복호화 하면 연산이 느리다는 단점이 있다.","x":-440,"y":80,"width":560,"height":280},
+		{"id":"e86deaa1ecdb18bb","type":"text","text":"1. PC와 서버가 서로 key 쌍을 생성한다. \n\tPublic, Private 키를 만드는거임\n2. 공개키 교환\n\tPC와 서버가 서로의 Public 키를 교환한다.\n3. 상대방의 Public 키로 암호화하고, 자신의 Private 키로 복호화한다\n\t1. PC에서 서버의 Public Key로 문서를 암호화한다.\n\t2. 서버는 자신의 Private 키로 문서를 복호화한다.\n\t3. 서버는 PC의 Public 키로 문서를 암호화한다\n\t4. PC는 자신의 Private키로 문서를 복호화한다.\n4. 근데 문제는 비대칭 키로 암복호화 하면 연산이 느리다는 단점이 있다.","x":-440,"y":80,"width":560,"height":280},
 		{"id":"c4ab913b3295a856","type":"file","file":"Pasted image 20261220145359.png","x":560,"y":-320,"width":560,"height":390},
-		{"id":"c2c729d841badb18","type":"text","text":"# 대칭키와 비대칭키 혼압해서 효율을 높인다","x":560,"y":-440,"width":560,"height":60},
+		{"id":"c2c729d841badb18","type":"text","text":"# 대칭키와 비대칭키 혼합해서 효율을 높인다","x":560,"y":-440,"width":560,"height":60},
 		{"id":"337d2b02e46c1438","type":"text","text":"1. PC가 서버에 접속을 요청한다.\n2. 서버가 PC에 Public 키를 보낸다.\n3. PC가 대칭키를 만들어서 서버의 Public 키로 잠가서 서버에 전송한다.\n4. 서버는 PC의 대칭키를 Private 키로 복호화한다.\n5. PC가 대칭키로 문서를 암호화해서 서버로 전송한다.\n6. 서버는 PC의 대칭키로 문서를 복호화한다.\n7. 반대로 서버가 PC에 전송할 때는 PC의 대칭키를 사용해서 암호화해서 전송한다. PC는 같은 대칭키로 복호화한다\n8. 암복호화에는 PC의 대칭키를 사용하고, 이 대칭키는 서버의 Public 키로 잠그고 Private 키로 푼다","x":560,"y":80,"width":560,"height":280},
-		{"id":"10c7aff20635086f","type":"text","text":"# Key를 혼합해서 써도 안전하지 않다.","x":1520,"y":-440,"width":560,"height":60},
-		{"id":"e8750114d1b9a128","type":"file","file":"Pasted image 20261220160836.png","x":1520,"y":-325,"width":560,"height":401},
-		{"id":"fb1befa1de776b18","type":"text","text":"1. 해커가 서버의 Public Key를 중간에서 가로챈다. (중간자 공격)\n2. 해커의 Public 키를 PC에 전송한다.\n3. PC에서 해커의 Public 키로 대칭키를 암호해서 서버로 전송한다\n4. 해커가 중간에서 대칭키를 가로채서 해커의 Private 키로 대칭키를 복호화한다.\n5. 해커는 서버의 Public 키도 가지고 있기 때문에 이 Public 키로 대칭키를 암호화해서 서버로 전송한다.\n6. 서버는 Private키로 대칭키를 복호화한다.","x":1520,"y":100,"width":560,"height":280}
+		{"id":"10c7aff20635086f","type":"text","text":"# Key를 혼합해서 써도 안전하지 않다.","x":1600,"y":-440,"width":560,"height":60},
+		{"id":"fb1befa1de776b18","type":"text","text":"1. 해커가 서버의 Public Key를 중간에서 가로챈다. (중간자 공격)\n2. 해커의 Public 키를 PC에 전송한다.\n3. PC에서 해커의 Public 키로 대칭키를 암호해서 서버로 전송한다\n4. 해커가 중간에서 대칭키를 가로채서 해커의 Private 키로 대칭키를 복호화한다.\n5. 해커는 서버의 Public 키도 가지고 있기 때문에 이 Public 키로 대칭키를 암호화해서 서버로 전송한다.\n6. 서버는 Private키로 대칭키를 복호화한다.\n7. 결과: 해커, PC, 서버가 모두 같은 대칭키를 갖게 된다. 해커는 이후 오가는 데이터를 전부 보고 바꿀 수도 있지만, PC와 서버는 정상 통신으로 알고 눈치채지 못한다.\n\t→ 원인은 2번. PC가 받은 Public 키가 진짜 서버 것인지 확인할 방법이 없다.","x":1600,"y":100,"width":560,"height":320},
+		{"id":"e8750114d1b9a128","type":"file","file":"Pasted image 20261220160836.png","x":1600,"y":-325,"width":560,"height":401},
+		{"id":"cca03d41c275ef37","type":"file","file":"Pasted image 20261220192324.png","x":2520,"y":-331,"width":600,"height":413},
+		{"id":"4ab6e5d8647c8395","type":"text","text":"# 그렇기 때문에 인증서를 쓴다","x":2520,"y":-440,"width":600,"height":60},
+		{"id":"6b67116429100f60","type":"text","text":"1. 서버에서 도메인과 키 쌍을 가지고 CSR 작성\n2. RA에 CSR을 제출해서 신청서 검사한다. 신원 확인 등등\n3. RA -> CA 신원 확인이 끝났으면 CA에 알린다\n4. CA에서 CSR 내용에 유효기간, 발급자 정보를 더해 X.509형식으로 만들고 전체를 HASH로 만들어서 CA의 Private 키로 암호화(서명)한다.\n5. CA -> 서버 : 인증된 증명서 파일을 받고 설치한다.\n6. 이후에 서버에서는 PC로 Public 키가 아닌 인증서를 보낸다.\n7. PC에는 CA의 Public Key가 저장되어 있다. 이 키로 인증서 안의 **CA 서명만** 복호화하고, 인증서 내용을 직접 해시한 값과 비교한다. 같으면 진짜 서버의 인증서로 판단한다. (인증서 자체는 암호화되어 있지 않다)\n8. 검증이 끝나면 인증서 안의 서버 Public 키로 대칭키를 잠가서 보낸다. 이후는 혼합 방식과 같다.","x":2520,"y":100,"width":600,"height":280},
+		{"id":"57c7e96df251ba53","type":"text","text":"## RA\n이 사람이 진짜 도메인 주인인가\n신원 확인해주는 곳","x":3400,"y":260,"width":250,"height":120},
+		{"id":"a1a7e3d1358f4573","type":"text","text":"## CA\n확인이 끝난 신청서에 서명해서 인증서를 만들어 주는 곳\nOS와 브라우저에 **루트 CA 인증서**(CA의 Public 키가 들어 있는 인증서)가 미리 설치되어 있다","x":3400,"y":60,"width":460,"height":160},
+		{"id":"214f8a6748c95bf7","type":"text","text":"## CSR ( Certificate Signing Request )\nCSR은 인증서를 발급받기 전에 CA에 내는 신청서\n- **Public 키**\n- **신청 정보**: 도메인 이름, 회사명, 국가 등\n- **내 서명**: 위 내용의 해시를 내 Private 키로 암호화한 것. CA는 이 서명으로 신청자가 그 Public 키의 짝인 Private 키를 실제로 갖고 있는지 확인합니다.\n","x":3400,"y":-220,"width":460,"height":244,"color":"6"},
+		{"id":"9953021cf96a4e27","type":"text","text":"## SSL 인증서 X.509\nPublic 키와 서버 정보가 들어가 있는 내용 증명서.\n유효기간 동안 쓰고 만료 전에 갱신한다.\n(최대 유효기간: 2026.3.15부터 200일, 2027.3.15부터 100일, 2029.3.15부터 47일)\n\n인증서 안에 포함된 내용\n- **서버 Public 키**\n- **서버 정보**: 도메인 이름(예: naver.com), 유효기간, 발급한 CA 등\n- **CA의 디지털 서명**: 위 내용을 해시한 값을 CA의 Private 키로 암호화한 것","x":3400,"y":-614,"width":380,"height":349,"color":"4"}
 	],
 	"edges":[
 		{"id":"e32d38cf254fc1a2","fromNode":"f11f494c51ca62ec","fromSide":"right","toNode":"e68419193e3c8887","toSide":"left","label":"안전하지 않음\n전송 방법 없음"},
 		{"id":"5b0505c75c41f47e","fromNode":"e68419193e3c8887","fromSide":"right","toNode":"c4ab913b3295a856","toSide":"left","label":"효율이 안 나옴"},
-		{"id":"1b413d901c4d2a69","fromNode":"c4ab913b3295a856","fromSide":"right","toNode":"e8750114d1b9a128","toSide":"left","label":"중간자 공격\n(MITM, \nMan-in-the-Middle)"}
+		{"id":"1b413d901c4d2a69","fromNode":"c4ab913b3295a856","fromSide":"right","toNode":"e8750114d1b9a128","toSide":"left","label":"중간자 공격\n(MITM, \nMan-in-the-Middle)"},
+		{"id":"133aa7a9b915da88","fromNode":"e8750114d1b9a128","fromSide":"right","toNode":"cca03d41c275ef37","toSide":"left","label":"SSL 인증서 검증"},
+		{"id":"0b45d63be9f28c8a","fromNode":"9953021cf96a4e27","fromSide":"left","toNode":"cca03d41c275ef37","toSide":"right"},
+		{"id":"42394bdb030ed865","fromNode":"214f8a6748c95bf7","fromSide":"left","toNode":"cca03d41c275ef37","toSide":"right"}
 	]
 }
