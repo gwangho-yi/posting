@@ -1,0 +1,21 @@
+{
+	"nodes":[
+		{"id":"f11f494c51ca62ec","type":"file","file":"Pasted image 20261220143230.png","x":-1480,"y":-320,"width":560,"height":390},
+		{"id":"66118c7f8386ef78","type":"text","text":"대칭키는 키 하나로 암복호화 한다. \n근데 이 key를 어떻게 서버에 안전하게 전달할 것인가? \n중간에 털리면 어떡하냐? 방법이 없다. \n비행기 타고 날아가서 보낼 수는 없는 노릇이다","x":-1480,"y":80,"width":560,"height":120},
+		{"id":"964c6a980ae50878","type":"text","text":"# 대칭키는 인터넷 환경에서 문제가 있음","x":-1480,"y":-440,"width":560,"height":60},
+		{"id":"e68419193e3c8887","type":"file","file":"Pasted image 20261220143708.png","x":-440,"y":-320,"width":560,"height":390},
+		{"id":"641554358a0aac5f","type":"text","text":"# 그래서 만들어진게 비대칭키","x":-440,"y":-440,"width":560,"height":60},
+		{"id":"e86deaa1ecdb18bb","type":"text","text":"1. PC와 서버가 서로 key 쌍을 생성한다. \n\tPublic, Private 키를 만드는거임\n2. IKE(Internet Key Exchange) - 인터넷 키 교환\n\tPC와 서버가 서로의 Public 키를 교환한다.\n3. 서로의 Public 키로 암호화 된 문서를 복호화한다.\n\t1. PC에서 Private 키로 문서를 암호화한다.\n\t2. 서버에 전송하면 서버가 PC의 Public 키로 문서를 복호화한다.\n\t3. 서버는 다시 서버의 Private 키로 문서를 암호화한다\n\t4. PC가 서버의 Public 키로 문서를 복호화 한다.\n4. 근데 문제는 비대칭 키로 암복호화 하면 연산이 느리다는 단점이 있다.","x":-440,"y":80,"width":560,"height":280},
+		{"id":"c4ab913b3295a856","type":"file","file":"Pasted image 20261220145359.png","x":560,"y":-320,"width":560,"height":390},
+		{"id":"c2c729d841badb18","type":"text","text":"# 대칭키와 비대칭키 혼압해서 효율을 높인다","x":560,"y":-440,"width":560,"height":60},
+		{"id":"337d2b02e46c1438","type":"text","text":"1. PC가 서버에 접속을 요청한다.\n2. 서버가 PC에 Public 키를 보낸다.\n3. PC가 대칭키를 만들어서 서버의 Public 키로 잠가서 서버에 전송한다.\n4. 서버는 PC의 대칭키를 Private 키로 복호화한다.\n5. PC가 대칭키로 문서를 암호화해서 서버로 전송한다.\n6. 서버는 PC의 대칭키로 문서를 복호화한다.\n7. 반대로 서버가 PC에 전송할 때는 PC의 대칭키를 사용해서 암호화해서 전송한다. PC는 같은 대칭키로 복호화한다\n8. 암복호화에는 PC의 대칭키를 사용하고, 이 대칭키는 서버의 Public 키로 잠그고 Private 키로 푼다","x":560,"y":80,"width":560,"height":280},
+		{"id":"10c7aff20635086f","type":"text","text":"# Key를 혼합해서 써도 안전하지 않다.","x":1520,"y":-440,"width":560,"height":60},
+		{"id":"e8750114d1b9a128","type":"file","file":"Pasted image 20261220160836.png","x":1520,"y":-325,"width":560,"height":401},
+		{"id":"fb1befa1de776b18","type":"text","text":"1. 해커가 서버의 Public Key를 중간에서 가로챈다. (중간자 공격)\n2. 해커의 Public 키를 PC에 전송한다.\n3. PC에서 해커의 Public 키로 대칭키를 암호해서 서버로 전송한다\n4. 해커가 중간에서 대칭키를 가로채서 해커의 Private 키로 대칭키를 복호화한다.\n5. 해커는 서버의 Public 키도 가지고 있기 때문에 이 Public 키로 대칭키를 암호화해서 서버로 전송한다.\n6. 서버는 Private키로 대칭키를 복호화한다.","x":1520,"y":100,"width":560,"height":280}
+	],
+	"edges":[
+		{"id":"e32d38cf254fc1a2","fromNode":"f11f494c51ca62ec","fromSide":"right","toNode":"e68419193e3c8887","toSide":"left","label":"안전하지 않음\n전송 방법 없음"},
+		{"id":"5b0505c75c41f47e","fromNode":"e68419193e3c8887","fromSide":"right","toNode":"c4ab913b3295a856","toSide":"left","label":"효율이 안 나옴"},
+		{"id":"1b413d901c4d2a69","fromNode":"c4ab913b3295a856","fromSide":"right","toNode":"e8750114d1b9a128","toSide":"left","label":"중간자 공격\n(MITM, \nMan-in-the-Middle)"}
+	]
+}
