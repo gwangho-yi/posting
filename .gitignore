@@ -16,3 +16,5 @@
 .smart-env
 # News clippings (article screenshots/text: copyrighted, large)
 /news/
+# Movie notes
+/movies/
